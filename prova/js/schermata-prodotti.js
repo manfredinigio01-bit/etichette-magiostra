@@ -5,7 +5,7 @@ function viewProdotti(){
   return `<div class="grid2">
    <div class="card"><div class="flexsp"><h2>Prodotti (${prodotti().length}) <span class="muted" id="nfcount" style="font-weight:400;color:#b3261e"></span></h2><button class="b p sm" data-h-click="19">+ Nuovo prodotto</button></div>
     <input placeholder="Cerca per nome o ingrediente…" value="${esc(Q)}" data-h-input="20" id="qb2" style="width:100%;margin:6px 0 8px">
-    <div class="plist" style="max-height:640px">${ps.map(x=>{const al=highlight(x.ingredienti).found.filter(k=>!k.startsWith('manuale'));return `<div class="it ${EDIT&&EDIT.id===x.id?'on':''}" data-id="${x.id}" data-h-click="21" data-click0="${x.id}"><span><b>${esc(x.nome)}</b> ${x.linea==='punta'?`<span class="tag" style="background:${getCat(x.categoria).colore};color:${testoSu(getCat(x.categoria).colore)}">${esc(getCat(x.categoria).nome)}</span>`:''} ${x.fonte==='cucina'?'<span class="tag" style="background:#e6f0e3;color:#2e6b2e">da Cucina</span> ':''}<span class="tag nf hidden" style="background:#fdecea;color:#7a1712">non entra</span> <span class="muted">${esc(x.sottotitolo||'')}</span><br>${al.map(k=>`<span class="tag a">${ALLERGENI.find(a=>a.k===k).n}</span>`).join('')}</span><span class="muted" style="white-space:nowrap">${x.giorni||0} gg${prezzoInfo(x)?'<br>'+prezzoInfo(x):''}</span></div>`}).join('')||'<div class="it muted">Nessun prodotto</div>'}</div>
+    <div class="plist" style="max-height:640px">${ps.map(x=>{const al=highlight(x.ingredienti).found.filter(k=>!k.startsWith('manuale'));return `<div class="it ${EDIT&&EDIT.id===x.id?'on':''}" data-id="${x.id}" data-h-click="21" data-click0="${x.id}"><span><b>${esc(x.nome)}</b> ${x.linea==='punta'||x.linea==='unica'?`<span class="tag" style="background:${getCat(x.categoria).colore};color:${testoSu(getCat(x.categoria).colore)}">${esc(getCat(x.categoria).nome)}</span>`:''} ${x.fonte==='cucina'?'<span class="tag" style="background:#e6f0e3;color:#2e6b2e">da Cucina</span> ':''}<span class="tag nf hidden" style="background:#fdecea;color:#7a1712">non entra</span> <span class="muted">${esc(x.sottotitolo||'')}</span><br>${al.map(k=>`<span class="tag a">${ALLERGENI.find(a=>a.k===k).n}</span>`).join('')}</span><span class="muted" style="white-space:nowrap">${x.giorni||0} gg${prezzoInfo(x)?'<br>'+prezzoInfo(x):''}</span></div>`}).join('')||'<div class="it muted">Nessun prodotto</div>'}</div>
    </div>
    <div>${p?editorHTML(p):'<div class="card muted">Seleziona un prodotto a sinistra o creane uno nuovo.</div>'}</div>
   </div>`;
@@ -15,7 +15,7 @@ function editProduct(id){ EDIT=JSON.parse(JSON.stringify(getP(id))); render(); s
 function hdrH(){ const h=document.querySelector('header.app'); const v=h?h.offsetHeight:0; document.documentElement.style.setProperty('--hdr',Math.max(0,Math.round(v))+'px'); return v; }
 addEventListener('resize',hdrH);
 function scrollEditor(){ if(innerWidth>880) return; const h=[...document.querySelectorAll('.card h2')].find(x=>/^(Modifica|Nuovo) prodotto/.test(x.textContent)); if(!h) return; const top=h.closest('.card').getBoundingClientRect().top+scrollY-hdrH()-8; scrollTo({top,behavior:'smooth'}); }
-function ed(k,v,re){ EDIT[k]=v; if(k==='linea'&&v==='punta'&&!EDIT.categoria) EDIT.categoria=S.settings.categorie[0]?.id||''; if(re) render(); else refreshEditorPreview(); }
+function ed(k,v,re){ EDIT[k]=v; if(k==='linea'&&(v==='punta'||v==='unica')&&!EDIT.categoria) EDIT.categoria=S.settings.categorie[0]?.id||''; if(re) render(); else refreshEditorPreview(); }
 function editorHTML(p){
   const hl=highlight(p.ingredienti);
   const al=hl.found.filter(k=>!k.startsWith('manuale')).map(k=>ALLERGENI.find(a=>a.k===k).n);
@@ -52,8 +52,8 @@ function editorHTML(p){
     <div class="row"><label class="f">Altre diciture (facoltativo)<input value="${esc(p.diciture)}" placeholder="es. Scaldare prima del consumo" data-h-input="34"></label></div>
     <h3>Linea</h3>
     <div class="row">
-      <label class="f">Tipo di etichetta<select data-h-change="35"><option value="standard" ${p.linea!=='punta'?'selected':''}>Standard (una etichetta)</option><option value="punta" ${p.linea==='punta'?'selected':''}>Linea di punta (fronte colorato + retro)</option></select></label>
-      ${p.linea==='punta'?`<label class="f">Categoria<select data-h-change="36">${S.settings.categorie.map(c=>`<option value="${c.id}" ${(p.categoria||S.settings.categorie[0]?.id)===c.id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>`:''}
+      <label class="f">Tipo di etichetta<select data-h-change="35"><option value="standard" ${p.linea!=='punta'&&p.linea!=='unica'?'selected':''}>Standard (una etichetta)</option><option value="punta" ${p.linea==='punta'?'selected':''}>Linea di punta (fronte colorato + retro)</option><option value="unica" ${p.linea==='unica'?'selected':''}>Unica colorata (vaschette da frigo)</option></select></label>
+      ${p.linea==='punta'||p.linea==='unica'?`<label class="f">Categoria<select data-h-change="36">${S.settings.categorie.map(c=>`<option value="${c.id}" ${(p.categoria||S.settings.categorie[0]?.id)===c.id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>`:''}
     </div>
     ${p.linea==='punta'?`<div class="row"><label class="f">Frase per il fronte (facoltativa, solo cose vere)<input value="${esc(p.fraseFronte||'')}" placeholder="es. fatto a mano nel nostro laboratorio" data-h-input="37"></label></div>`:''}
     <h3>Vendita</h3>

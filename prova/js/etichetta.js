@@ -55,6 +55,7 @@ function fitFronts(root){
 function labelsFor(j,opts={}){ return isPunta(j) ? [frontHTML(j), labelHTML(j,opts)] : [labelHTML(j,opts)]; }
 function labelHTML(job, opts={}){
   const st=S.settings, e=st.etichetta, a=st.azienda, p=getP(job.pid)||{};
+  if(p.linea==='unica') return unicaHTML(job,opts);
   const cons=getCons(p.conservazione);
   const hl=highlight(p.ingredienti, e.allergeniMaiuscolo);
   const tipo = p.tipoData||'scadenza';
@@ -104,9 +105,36 @@ function labelHTML(job, opts={}){
     </div>`}
   </div></div>`;
 }
+/* ===== ETICHETTA UNICA COLORATA (dalla 0.9.1, per le vaschette da frigo: tutto su una sola etichetta, "prova A" scelta da Giovanni il 28/11/2026) =====
+   Stesso formato e stessi fogli dell'etichetta standard. Colore = categoria del prodotto. Tutte le diciture obbligatorie a 7 pt (minimo di legge);
+   il testo bianco sta solo su un colore scurito quanto basta per un contrasto ≥ 4,5:1. Le parti colorate stanno dentro il margine (niente colore sul bordo). */
+function coloreScuro(hex){ const m=/^#?([0-9a-f]{6})$/i.exec(hex||''); if(!m) return '#4a5a3a'; let c=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16));
+  const L=()=>{ const v=c.map(x=>{ x/=255; return x<=.03928?x/12.92:((x+.055)/1.055)**2.4; }); return .2126*v[0]+.7152*v[1]+.0722*v[2]; };
+  while(1.05/(L()+.05)<4.5) c=c.map(x=>x*.93); return '#'+c.map(x=>Math.round(x).toString(16).padStart(2,'0')).join(''); }
+function unicaHTML(job, opts={}){
+  const st=S.settings, e=st.etichetta, a=st.azienda, p=getP(job.pid)||{}, c=getCat(p.categoria);
+  const W=e.w, H=e.h, P=e.pad, minPt=Math.max(MIN_LEGALE,e.minPt);
+  const cons=getCons(p.conservazione), hl=highlight(p.ingredienti, e.allergeniMaiuscolo), tr=tracceText(p), ns=noteSurg(p,hl);
+  const scadLbl=(p.tipoData||'scadenza')==='tmc'?'Da consumarsi preferibilmente entro il:':'Da consumarsi entro il:';
+  const kg=job.kg, prezzo=job.prezzo!=null&&job.prezzo!==''?num(job.prezzo):null, tipoP=(job.tipoPrezzo||p.tipoPrezzo)==='pezzo'?'pezzo':'kg';
+  return `<div class="lbl u ${opts.cut?'cut':''}" style="width:${W}mm;height:${H}mm;--m:${minPt}pt;--c:${c.colore};--cd:${coloreScuro(c.colore)}"><div class="in" style="inset:${Math.max(2,P-0.4)}mm">
+    <div class="uh"><img src="${LOGO_SOLE}" style="height:${Math.min(9,H*0.125)}mm"><div class="tx"><div class="ct">${esc((c.nome||'').toUpperCase())}</div><b>${esc(a.ragioneSociale||a.nome)}</b><br>${esc(a.indirizzo)}${e.mostraContatti&&a.contatti?`<br>${esc(a.contatti)}`:''}</div></div>
+    <div class="namebox"><div class="unm">${esc(p.nome||'Prodotto')}</div>${p.sottotitolo?`<div class="sub">${esc(p.sottotitolo)}</div>`:''}${p.stato?`<div class="stt">${esc(STATI[p.stato])}</div>`:''}</div>
+    <div class="body"><div class="fit"><p class="ing"><b>Ingredienti:</b> ${hl.html}</p>${ns?`<p>${ns}</p>`:''}${tr?`<p class="tr">${esc(tr)}</p>`:''}${p.diciture?`<p>${esc(p.diciture)}</p>`:''}</div></div>
+    ${cons?`<div class="cons">${esc(cons.testo)}</div>`:''}
+    <div class="uft"><div class="sc">${scadLbl}<br><span class="big">${fmtD(job.scad)}</span><br>Lotto <b>${esc(job.lotto)}</b>${e.mostraProduzione!==false?` · ${esc(e.etichettaProdotto.replace(/:$/,''))} ${fmtD(job.prod)}`:''}</div>
+      <div class="pp">Peso netto<br><span class="big">${kg!=null?kgFmt(kg)+' kg':'—'}</span>${job.showPrice&&prezzo!=null?`<br>${tipoP==='pezzo'?'Prezzo':'Prezzo al kg'} <b>€ ${eur(prezzo)}</b>`:''}</div></div>
+  </div></div>`;
+}
+// nome: da 15 pt in giù finché sta nel riquadro, senza andare a capo a metà parola
+function fitUnica(root){
+  root.querySelectorAll('.lbl.u').forEach(l=>{ const nm=l.querySelector('.unm'), box=l.querySelector('.namebox'); if(!nm||!box) return;
+    let n=15; const set=()=>nm.style.fontSize=n+'pt'; set();
+    while((nm.scrollWidth>nm.clientWidth+0.5||box.scrollHeight>box.clientHeight+0.5)&&n>9){ n-=0.5; set(); } });
+}
 const MIN_LEGALE=7; // pt: x-height ≈ 1,28 mm in Arial (Reg. UE 1169/2011 art. 13: ≥ 1,2 mm)
 function fitLabels(root){
-  fitFronts(root);
+  fitFronts(root); fitUnica(root);
   const e=S.settings.etichetta;
   root.querySelectorAll('.lbl').forEach(l=>{
     const body=l.querySelector('.body'), fit=l.querySelector('.fit'); if(!body||!fit) return;
