@@ -110,7 +110,7 @@ App PWA per creare e stampare le etichette alimentari di La Magiostra (gastronom
 - Verifica: test 21/21 (impronta invariata), 90 prodotti veri e loro etichette identici tra 0.9.0 e 0.9.1.
 
 
-## Nuova grafica (PROVA, 16/12/2026)
+## Nuova grafica (16/12/2026, promossa il 16/12 su richiesta di Giovanni)
 - Richiesta di Giovanni: app più moderne nello stile di lamagiostra.it, senza perdere funzioni. Solo CSS, in fondo a `stile.css` (blocco "NUOVA GRAFICA"), tutto dentro `@media screen`: stampa, PDF ed etichette (`.lbl`) non cambiano. Nessuna riga di JavaScript toccata (a parte la versione).
 - Fondo crema #faf7f1, titoli Georgia, schede arrotondate 18 px, pulsanti 12 px, menu a pillole. Da 1000 px il menu diventa una colonna fissa a sinistra (240 px, `body:has(>header.app:not(.hidden)){padding-left:240px}`); sotto resta in alto.
 - Colori: Cucina terracotta #9a4a2a, Etichette verde #25553a (era #5f7a50), Preventivi ardesia #3b5566 (era #2d4b6e). theme-color #f6f2ea.
