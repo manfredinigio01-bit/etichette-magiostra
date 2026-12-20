@@ -18,7 +18,8 @@ function prezzoCalc(p,kg,tipo){
 }
 function prezzoInfo(p){ return (p.tipoPrezzo==='pezzo') ? (num(p.prezzoPezzo)!=null?'€ '+eur(num(p.prezzoPezzo))+'/pz':'') : (num(p.prezzoKg)!=null?'€/kg '+eur(num(p.prezzoKg)):''); }
 function tracceText(p){
-  const list=(p.tracce||[]).map(k=>ALLERGENI.find(a=>a.k===k)?.t).filter(Boolean);
+  const dentro=new Set(highlight(p.ingredienti).found); // un allergene già tra gli ingredienti non va anche nelle tracce
+  const list=(p.tracce||[]).filter(k=>!dentro.has(k)).map(k=>ALLERGENI.find(a=>a.k===k)?.t).filter(Boolean);
   let t = list.length ? 'Può contenere tracce di ' + list.join(', ') + '.' : '';
   if(p.tracceExtra) t += (t?' ':'') + p.tracceExtra;
   return t;
