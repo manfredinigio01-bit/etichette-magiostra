@@ -10,7 +10,7 @@ function viewProdotti(){
    <div>${p?editorHTML(p):'<div class="card muted">Seleziona un prodotto a sinistra o creane uno nuovo.</div>'}</div>
   </div>`;
 }
-function newProduct(){ EDIT={id:uid(),nome:'',sottotitolo:'',ingredienti:'',tracce:[],tracceExtra:'',conservazione:S.settings.conservazioni[0]?.id,diciture:'',tipoData:'scadenza',giorni:3,prezzoKg:'',prezzoPezzo:'',tipoPrezzo:'kg',pezzature:[],mostraPrezzo:false,_new:true}; render(); scrollEditor(); }
+function newProduct(){ EDIT={id:uid(),nome:'',sottotitolo:'',ingredienti:'',tracce:[...(S.settings.tracceLab||[])],tracceExtra:'',conservazione:S.settings.conservazioni[0]?.id,diciture:'',tipoData:'scadenza',giorni:3,prezzoKg:'',prezzoPezzo:'',tipoPrezzo:'kg',pezzature:[],mostraPrezzo:false,_new:true}; render(); scrollEditor(); }
 function editProduct(id){ EDIT=JSON.parse(JSON.stringify(getP(id))); render(); scrollEditor(); }
 function hdrH(){ const h=document.querySelector('header.app'); const v=h?h.offsetHeight:0; document.documentElement.style.setProperty('--hdr',Math.max(0,Math.round(v))+'px'); return v; }
 addEventListener('resize',hdrH);

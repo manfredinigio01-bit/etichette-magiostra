@@ -20,6 +20,7 @@ function sanitize(s){
   st.pezzature=(Array.isArray(st.pezzature)?st.pezzature:[]).filter(z=>z&&SAFE_ID.test(z.id)).map(z=>({id:z.id,nome:String(z.nome??''),kg:n(z.kg,0,0,1000)}));
   st.categorie=(Array.isArray(st.categorie)?st.categorie:CAT_DEF.map(c=>({...c}))).filter(c=>c&&SAFE_ID.test(c.id)).map(c=>({id:c.id,nome:String(c.nome??''),colore:/^#[0-9a-fA-F]{6}$/.test(c.colore)?c.colore:'#5E7F45'}));
   st.conservazioni=(Array.isArray(st.conservazioni)?st.conservazioni:[]).filter(c=>c&&SAFE_ID.test(c.id)).map(c=>({id:c.id,testo:String(c.testo??''),tipoData:c.tipoData==='tmc'?'tmc':'scadenza'}));
+  st.tracceLab=(Array.isArray(st.tracceLab)?st.tracceLab:[]).filter((k,i,l)=>ALLERGENI.some(x=>x.k===k)&&l.indexOf(k)===i);
   if(!LOGHI.includes(st.logo)) st.logo='compatto';
   st.stileFronte = 'a'; // decisione Giovanni 23/11/2026: stile A
   if(st.logoCustom && !IMG_OK.test(st.logoCustom)) st.logoCustom='';

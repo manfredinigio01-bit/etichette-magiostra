@@ -69,6 +69,10 @@ function viewImpostazioni(){
     <button class="b sm" style="margin-top:8px" data-h-click="80">+ Aggiungi categoria</button>
     <div class="muted" style="margin-top:6px">Il colore compare sul fronte (nome e fascia) e sui dettagli del retro. Stampato a laser il colore sarà diverso da quello a schermo: fai una prova.</div>
   </div>
+  <div class="card"><h2>Tracce del laboratorio</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:4px 14px">${ALLERGENI.map(a=>`<label class="chk"><input type="checkbox" ${(st.tracceLab||[]).includes(a.k)?'checked':''} data-h-change="110" data-change0="${a.k}"> ${a.n}</label>`).join('')}</div>
+    <div class="muted" style="margin-top:6px">Gli allergeni che si lavorano in laboratorio. Ogni etichetta nuova parte con questi in "Può contenere tracce di…" (si possono togliere prodotto per prodotto). Un allergene che è già tra gli ingredienti non viene ripetuto nelle tracce.</div>
+  </div>
   <div class="card"><h2>Diciture di conservazione</h2>
     <table class="q">${st.conservazioni.map((c,i)=>`<tr><td style="width:65%"><input style="width:100%" value="${esc(c.testo)}" data-h-change="81" data-change0="${i}"></td><td><select data-h-change="82" data-change0="${i}"><option value="scadenza" ${c.tipoData==='scadenza'?'selected':''}>Scadenza</option><option value="tmc" ${c.tipoData==='tmc'?'selected':''}>Preferibilmente</option></select></td><td><button class="b sm d" data-h-click="83" data-click0="${i}">✕</button></td></tr>`).join('')}</table>
     <button class="b sm" style="margin-top:8px" data-h-click="84">+ Aggiungi dicitura</button>
