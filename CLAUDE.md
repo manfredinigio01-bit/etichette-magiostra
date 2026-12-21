@@ -46,6 +46,7 @@ App PWA per creare e stampare le etichette alimentari di La Magiostra (gastronom
 - Testo **sempre a 7 pt** (minimo di legge), mai ingrandito né rimpicciolito; nome prodotto 9 pt. Stampa BLOCCATA se il testo non entra.
 - Refrigerati deperibili: "Da consumarsi entro". Lotto = AAAAMMGG della data di produzione. Avviso se compare "bio/biologico" (negozio non certificato).
 - Prodotto `stato` '' | 'decongelato' | 'surgelato' → riga sotto il nome ("decongelato" obbligatorio per alimenti venduti scongelati).
+- Tracce del laboratorio (0.10.1): `settings.tracceLab` (Impostazioni), default per le etichette nuove, mai ripetere gli allergeni già negli ingredienti.
 - Prezzo: in etichetta SOLO il prezzo scelto (`tipoPrezzo` 'kg' = €/kg, 'pezzo' = € confezione).
 
 ## Decisioni di Giovanni
