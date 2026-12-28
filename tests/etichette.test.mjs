@@ -120,6 +120,30 @@ test('linea di punta: due etichette (fronte + retro)', async () => {
   assert.match(r.testo, /Frollini al limone/i);
 });
 
+test('stile boutique (0.11.0): fronte e retro con tutti i dati di legge a 7 pt, e il testo di legge non si stringe mai', async (t) => {
+  if (!(await app.pagina.evaluate(() => typeof frontBoutique === 'function'))) return t.skip('non ancora in questa versione');
+  const r = await app.pagina.evaluate((DATA) => {
+    const el = document.getElementById('print'), prima = S.prodotti, p0 = getP('t_esclusioni'), out = {};
+    const prova = (p, nome) => { S.prodotti = [...prima, { ...p0, ...p, id: 't_bq', linea: 'punta' }];
+      el.innerHTML = labelsFor({ pid: 't_bq', kg: 0.25, prod: DATA, scad: addDays(DATA, 5), lotto: lotto(DATA), prezzo: '9.50', showPrice: true }).join(''); fitLabels(el);
+      const l = [...el.querySelectorAll('.lbl')];
+      out[nome] = { n: l.length, testo: l[1].innerText, fronte: l[0].innerText, pt: getComputedStyle(l[1].querySelector('.fit')).fontSize, overflow: l.some((x) => x.classList.contains('overflow')) }; };
+    for (const stile of ['chiaro', 'scuro']) { S.settings.boutique = stile; prova({ nome: 'Biscotti di prova' }, stile); }
+    prova({ nome: 'Biscotti di prova', ingredienti: 'acqua, farina di frumento, '.repeat(60) }, 'lungo');
+    S.settings.boutique = 'altro'; sanitize(S); out.strano = S.settings.boutique;
+    S.settings.boutique = ''; S.prodotti = prima; el.innerHTML = '';
+    return out;
+  }, DATA);
+  for (const s of ['chiaro', 'scuro']) {
+    assert.equal(r[s].n, 2); assert.equal(r[s].overflow, false);
+    assert.ok(Math.abs(parseFloat(r[s].pt) - 7 * 96 / 72) < 0.05, 'testo di legge non a 7 pt: ' + r[s].pt);
+    for (const v of ['Ingredienti:', '30.11.2026', '20261125', '250 g', 'La Magiostra di Aquilino e C. snc', 'Via Grado 1', '9,50']) assert.ok(r[s].testo.includes(v), 'manca ' + v);
+    for (const v of ['Biscotti di prova', '250 g']) assert.ok(r[s].fronte.includes(v), 'sul fronte manca ' + v);
+  }
+  assert.equal(r.lungo.overflow, true, 'un testo che non entra deve bloccare la stampa');
+  assert.equal(r.strano, '');
+});
+
 test('sicurezza: testo pericoloso nei prodotti non viene mai eseguito', async () => {
   const r = await etichetta('t_iniezione');
   await app.pagina.click('nav button[data-tab="prodotti"]');

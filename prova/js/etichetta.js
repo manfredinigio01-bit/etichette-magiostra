@@ -28,7 +28,7 @@ const getCat = id => S.settings.categorie.find(c=>c.id===id) || S.settings.categ
 const isPunta = j => (getP(j.pid)||{}).linea==='punta';
 const pesoBreve = kg => kg==null?'': (kg<1 ? Math.round(kg*1000)+' g' : String(kg).replace('.',',')+' kg');
 // FRONTE linea di punta: nome grande nel colore della categoria + peso netto (stesso campo visivo, art. 13 Reg. 1169/2011)
-function frontHTML(job){ return frontHTML_A(job); } // stile A scelto da Giovanni (23/11/2026); lo stile B è stato rimosso
+function frontHTML(job){ return S.settings.boutique ? frontBoutique(job) : frontHTML_A(job); } // stile A scelto da Giovanni (23/11/2026); lo stile B è stato rimosso
 function frontHTML_A(job){
   const st=S.settings, e=st.etichetta, p=getP(job.pid)||{}, c=getCat(p.categoria), P=e.pad, W=e.w, H=e.h;
   const sunH=Math.min(11,H*0.15);
@@ -57,6 +57,7 @@ function labelsFor(j,opts={}){ return isPunta(j) ? [frontHTML(j), labelHTML(j,op
 function labelHTML(job, opts={}){
   const st=S.settings, e=st.etichetta, a=st.azienda, p=getP(job.pid)||{};
   if(p.linea==='unica') return unicaHTML(job,opts);
+  if(p.linea==='punta' && st.boutique) return retroBoutique(job,opts);
   const cons=getCons(p.conservazione);
   const hl=highlight(p.ingredienti, e.allergeniMaiuscolo);
   const tipo = p.tipoData||'scadenza';
@@ -106,6 +107,46 @@ function labelHTML(job, opts={}){
     </div>`}
   </div></div>`;
 }
+/* ===== STILE BOUTIQUE (0.11.0, scelto da Giovanni il 28/12/2026 per dispensa e vasi: linea di punta) =====
+   Fronte: nome, peso e il sole originale intero. Retro: tutte le diciture obbligatorie a 7 pt in Arial, come sulle altre etichette.
+   Il sole è lo stesso PNG del logo, ricolorato una volta all'avvio: cambia solo il colore, mai il disegno. */
+const soleBoutique = cls => `<i class="${cls}"></i>`;
+const bqClasse = () => S.settings.boutique==='scuro'?'bq bqs':'bq';
+{ const im=new Image(); im.onload=()=>{ for(const [nome,colore] of [['--sole-verde','#1f4a2c'],['--sole-panna','#fff3e6']]){
+    const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d');
+    x.drawImage(im,0,0); x.globalCompositeOperation='source-in'; x.fillStyle=colore; x.fillRect(0,0,c.width,c.height);
+    document.documentElement.style.setProperty(nome,`url("${c.toDataURL()}")`); } }; im.src=LOGO_SOLE; }
+function frontBoutique(job){
+  const e=S.settings.etichetta, p=getP(job.pid)||{};
+  return `<div class="lbl ${bqClasse()} bf" style="width:${e.w}mm;height:${e.h}mm"><div class="carta">${soleBoutique('sb')}
+    <div class="bbox"><div class="bnm">${esc(p.nome||'Prodotto')}</div>${p.sottotitolo?`<div class="bds">${esc(p.sottotitolo)}</div>`:''}${p.stato?`<div class="bds stt">${esc(STATI[p.stato])}</div>`:''}${p.fraseFronte?`<div class="bds">${esc(p.fraseFronte)}</div>`:''}</div>
+    <div class="bpeso">${job.kg!=null?pesoBreve(job.kg):''}</div></div></div>`;
+}
+function retroBoutique(job, opts={}){
+  const st=S.settings, e=st.etichetta, a=st.azienda, p=getP(job.pid)||{}, minPt=Math.max(MIN_LEGALE,e.minPt);
+  const cons=getCons(p.conservazione), hl=highlight(p.ingredienti, e.allergeniMaiuscolo), tr=tracceText(p), ns=noteSurg(p,hl);
+  const scadLbl=(p.tipoData||'scadenza')==='tmc'?'Da consumarsi preferibilmente entro il:':'Da consumarsi entro il:';
+  const kg=job.kg, prezzo=job.prezzo!=null&&job.prezzo!==''?num(job.prezzo):null, tipoP=(job.tipoPrezzo||p.tipoPrezzo)==='pezzo'?'pezzo':'kg';
+  return `<div class="lbl ${bqClasse()} br ${opts.cut?'cut':''}" style="width:${e.w}mm;height:${e.h}mm;--m:${minPt}pt"><div class="in" style="padding:${e.pad}mm">
+    <div class="testa"><div class="bnm">${esc(p.nome||'Prodotto')}</div>${p.sottotitolo?`<div class="bds">${esc(p.sottotitolo)}</div>`:''}${p.stato?`<div class="bds stt">${esc(STATI[p.stato])}</div>`:''}${soleBoutique('st')}</div>
+    <div class="body"><div class="fit"><p class="ing"><b>Ingredienti:</b> ${hl.html}</p>${ns?`<p>${ns}</p>`:''}${tr?`<p class="tr">${esc(tr)}</p>`:''}${p.diciture?`<p>${esc(p.diciture)}</p>`:''}</div></div>
+    ${cons?`<div class="consb" style="font-size:${minPt}pt">${esc(cons.testo)}</div>`:''}
+    <div class="ft"><div>${scadLbl} <b class="dt">${fmtD(job.scad)}</b></div>
+      <div class="r2"><span>Lotto: <b>${esc(job.lotto)}</b>${e.mostraProduzione!==false?` · ${esc(e.etichettaProdotto.replace(/:$/,''))} ${fmtD(job.prod)}`:''}</span><span>Peso netto <b class="pz">${kg!=null?pesoBreve(kg):'—'}</b></span></div>
+      <div class="az"><span><b>${esc(a.ragioneSociale||a.nome)}</b><br>${esc(a.indirizzo)}${e.mostraContatti&&a.contatti?`<br>${esc(a.contatti)}`:''}</span>${job.showPrice&&prezzo!=null?`<span class="pr">${tipoP==='pezzo'?'Prezzo':'Prezzo al kg'}<br><b>€ ${eur(prezzo)}</b></span>`:''}</div></div>
+  </div></div>`;
+}
+// Fronte: il nome si riduce finché sta sopra il sole. Retro: se la ricetta è lunga si stringe la testata, mai il testo di legge.
+function fitBoutique(root){
+  const riduci=(nm,box,da,a)=>{ let n=da; const set=()=>nm.style.fontSize=n+'pt'; set();
+    while((nm.scrollWidth>nm.clientWidth+0.5||box.scrollHeight>box.clientHeight+0.5)&&n>a){ n-=0.5; set(); } };
+  root.querySelectorAll('.lbl.bf').forEach(l=>{ const box=l.querySelector('.bbox'); riduci(l.querySelector('.bnm'),box,21,11);
+    l.classList.toggle('overflow', box.scrollHeight>box.clientHeight+0.5); });
+  root.querySelectorAll('.lbl.br').forEach(l=>{ const t=l.querySelector('.testa'), nm=l.querySelector('.bnm'), body=l.querySelector('.body'), fit=l.querySelector('.fit');
+    fit.style.fontSize=Math.max(MIN_LEGALE,S.settings.etichetta.minPt)+'pt';
+    for(let k=0;k<4;k++){ l.dataset.liv=k; riduci(nm,t,[17,14,12,10][k],k===3?8:9); if(fit.offsetHeight<=body.clientHeight+0.5) break; }
+    l.classList.toggle('nome-tagliato', t.scrollHeight>t.clientHeight+0.5||nm.scrollWidth>nm.clientWidth+0.5); });
+}
 /* ===== ETICHETTA UNICA COLORATA (dalla 0.9.1, per le vaschette da frigo: tutto su una sola etichetta, "prova A" scelta da Giovanni il 28/11/2026) =====
    Stesso formato e stessi fogli dell'etichetta standard. Colore = categoria del prodotto. Tutte le diciture obbligatorie a 7 pt (minimo di legge);
    il testo bianco sta solo su un colore scurito quanto basta per un contrasto ≥ 4,5:1. Le parti colorate stanno dentro il margine (niente colore sul bordo). */
@@ -135,13 +176,13 @@ function fitUnica(root){
 }
 const MIN_LEGALE=7; // pt: x-height ≈ 1,28 mm in Arial (Reg. UE 1169/2011 art. 13: ≥ 1,2 mm)
 function fitLabels(root){
-  fitFronts(root); fitUnica(root);
+  fitFronts(root); fitUnica(root); fitBoutique(root);
   const e=S.settings.etichetta;
   root.querySelectorAll('.lbl').forEach(l=>{
     const body=l.querySelector('.body'), fit=l.querySelector('.fit'); if(!body||!fit) return;
     // scelta di Giovanni: testo sempre al minimo consentito dalla legge, mai più grande
     const size=Math.max(MIN_LEGALE,e.minPt); fit.style.fontSize=size+'pt';
-    l.classList.toggle('overflow', fit.offsetHeight>body.clientHeight+0.5);
+    l.classList.toggle('overflow', fit.offsetHeight>body.clientHeight+0.5 || l.classList.contains('nome-tagliato'));
     l.dataset.pt=size;
   });
 }
