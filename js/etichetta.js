@@ -28,7 +28,7 @@ const getCat = id => S.settings.categorie.find(c=>c.id===id) || S.settings.categ
 const isPunta = j => (getP(j.pid)||{}).linea==='punta';
 const pesoBreve = kg => kg==null?'': (kg<1 ? Math.round(kg*1000)+' g' : String(kg).replace('.',',')+' kg');
 // FRONTE linea di punta: nome grande nel colore della categoria + peso netto (stesso campo visivo, art. 13 Reg. 1169/2011)
-function frontHTML(job){ return S.settings.boutique ? frontBoutique(job) : frontHTML_A(job); } // stile A scelto da Giovanni (23/11/2026); lo stile B è stato rimosso
+function frontHTML(job){ return stilePunta() ? frontBoutique(job) : frontHTML_A(job); } // stile A scelto da Giovanni (23/11/2026); lo stile B è stato rimosso
 function frontHTML_A(job){
   const st=S.settings, e=st.etichetta, p=getP(job.pid)||{}, c=getCat(p.categoria), P=e.pad, W=e.w, H=e.h;
   const sunH=Math.min(11,H*0.15);
@@ -57,7 +57,7 @@ function labelsFor(j,opts={}){ return isPunta(j) ? [frontHTML(j), labelHTML(j,op
 function labelHTML(job, opts={}){
   const st=S.settings, e=st.etichetta, a=st.azienda, p=getP(job.pid)||{};
   if(p.linea==='unica') return unicaHTML(job,opts);
-  if(p.linea==='punta' && st.boutique) return retroBoutique(job,opts);
+  if(p.linea==='punta' && stilePunta()) return retroBoutique(job,opts);
   const cons=getCons(p.conservazione);
   const hl=highlight(p.ingredienti, e.allergeniMaiuscolo);
   const tipo = p.tipoData||'scadenza';
@@ -109,18 +109,23 @@ function labelHTML(job, opts={}){
 }
 /* ===== STILE BOUTIQUE (0.11.0, scelto da Giovanni il 28/12/2026 per dispensa e vasi: linea di punta) =====
    Fronte: nome, peso e il sole originale intero. Retro: tutte le diciture obbligatorie a 7 pt in Arial, come sulle altre etichette.
-   Il sole è lo stesso PNG del logo, ricolorato una volta all'avvio: cambia solo il colore, mai il disegno. */
+   Il sole e la scritta a mano sono gli stessi PNG del logo, ricolorati una volta all'avvio: cambia solo il colore, mai il disegno. */
 const soleBoutique = cls => `<i class="${cls}"></i>`;
-const bqClasse = () => S.settings.boutique==='scuro'?'bq bqs':'bq';
-{ const im=new Image(); im.onload=()=>{ for(const [nome,colore] of [['--sole-verde','#1f4a2c'],['--sole-panna','#fff3e6']]){
+// 0.11.2: Giovanni ha scelto il boutique chiaro (29/12/2026). Se nessuno ha ancora scelto lo stile in Impostazioni, la PROVA mostra
+// quello chiaro e la versione normale resta colorata: promuovere il codice non cambia da solo le etichette in uso.
+const stilePunta = () => { const b=S.settings.boutique||(PROVA?'chiaro':'colore'); return b==='colore'?'':b; };
+const bqClasse = () => stilePunta()==='scuro'?'bq bqs':'bq';
+for(const [logo,var_] of [[LOGO_SOLE,'--sole'],[LOGO_SCRITTA,'--scritta']]){ const im=new Image(); im.onload=()=>{ for(const [nome,colore] of [[var_+'-verde','#1f4a2c'],[var_+'-panna','#fff3e6']]){
     const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const x=c.getContext('2d');
     x.drawImage(im,0,0); x.globalCompositeOperation='source-in'; x.fillStyle=colore; x.fillRect(0,0,c.width,c.height);
-    document.documentElement.style.setProperty(nome,`url("${c.toDataURL()}")`); } }; im.src=LOGO_SOLE; }
+    document.documentElement.style.setProperty(nome,`url("${c.toDataURL()}")`); } }; im.src=logo; }
+// I caratteri si caricano subito: se il nome si misurasse prima che siano pronti, uno lungo uscirebbe tagliato (0.11.2)
+Promise.all(['MagCap','MagOsw','MagSer'].map(f=>document.fonts.load('700 20pt '+f))).then(()=>fitLabels(document)).catch(()=>{});
 function frontBoutique(job){
   const e=S.settings.etichetta, p=getP(job.pid)||{};
   return `<div class="lbl ${bqClasse()} bf" style="width:${e.w}mm;height:${e.h}mm"><div class="carta">${soleBoutique('sb')}
     <div class="bbox"><div class="bnm">${esc(p.nome||'Prodotto')}</div>${p.sottotitolo?`<div class="bds">${esc(p.sottotitolo)}</div>`:''}${p.stato?`<div class="bds stt">${esc(STATI[p.stato])}</div>`:''}${p.fraseFronte?`<div class="bds">${esc(p.fraseFronte)}</div>`:''}</div>
-    <div class="bpeso">${job.kg!=null?pesoBreve(job.kg):''}</div></div></div>`;
+    ${soleBoutique('sm')}<div class="bpeso">${job.kg!=null?pesoBreve(job.kg):''}</div></div></div>`;
 }
 function retroBoutique(job, opts={}){
   const st=S.settings, e=st.etichetta, a=st.azienda, p=getP(job.pid)||{}, minPt=Math.max(MIN_LEGALE,e.minPt);
