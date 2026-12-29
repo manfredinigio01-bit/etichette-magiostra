@@ -196,6 +196,28 @@ test('unione tra postazioni: vince la modifica più recente, le eliminazioni res
   assert.deepEqual(r, ['Nuovo', 'Nuovo', true, true, 'Archivio']);
 });
 
+test('dalla 0.11.1: scheda rimasta aperta e PC con ordine diverso non riportano indietro i dati', async (t) => {
+  if (!(await app.pagina.evaluate(() => typeof stessoArchivio === 'function'))) return t.skip('versione senza unione delle modifiche');
+  const r = await app.pagina.evaluate(() => {
+    const copia = JSON.stringify(S), id = prodotti()[0].id; editProduct(id);
+    // intanto la Cucina cambia il testo ingredienti
+    Object.assign(getP(id), { ingredienti: 'Ceci, sale.', fonte: 'cucina', ricetta: 'r-x', ingAt: 9e12, updatedAt: 9e12 });
+    EDIT.prezzoKg = '21'; saveProduct(); const p = getP(id), a = [p.ingredienti, p.fonte, p.prezzoKg, p.ingAt, p.updatedAt > 9e12];
+    EDIT.ingredienti = 'Fagioli.'; EDIT.fonte = ''; saveProduct(); a.push(getP(id).ingredienti, getP(id).ingAt > 9e12);
+    const x = JSON.parse(copia), y = JSON.parse(copia); y.prodotti.reverse(); y.prodotti = y.prodotti.map((q) => Object.fromEntries(Object.entries(q).reverse()));
+    const ug = stessoArchivio(x, y); y.prodotti[0].nome += '!'; const div = stessoArchivio(x, y);
+    EDIT = null; S = JSON.parse(copia); saveLocal(); clearTimeout(syncTimer); render(); return { a, ug, div };
+  });
+  assert.deepEqual(r.a, ['Ceci, sale.', 'cucina', '21', 9e12, true, 'Fagioli.', true]); assert.equal(r.ug, true); assert.equal(r.div, false);
+});
+
+test('dalla 0.11.1: pangrattato e farina integrale in grassetto, non quelle senza glutine', async (t) => {
+  if (!(await app.pagina.evaluate(() => typeof stessoArchivio === 'function'))) return t.skip('versione precedente');
+  const f = (x) => app.pagina.evaluate((x) => highlight(x).found, x);
+  assert.deepEqual(await f('pangrattato, sale'), ['glutine']); assert.deepEqual(await f('farina integrale, sale'), ['glutine']);
+  assert.deepEqual(await f('farina integrale di grano saraceno, farina integrale di riso, farina di grano saraceno, crema di soia'), ['soia']);
+});
+
 test('dati locali illeggibili: conservati a parte, non persi', async () => {
   const { pagina, ctx } = await apriApp(browser, server.url);
   const chiave = await pagina.evaluate(() => typeof KEY_DATA !== 'undefined' ? KEY_DATA : 'mag_data');

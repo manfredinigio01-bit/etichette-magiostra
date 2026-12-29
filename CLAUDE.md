@@ -32,6 +32,7 @@ App PWA per creare e stampare le etichette alimentari di La Magiostra (gastronom
 - I dati NON sono nel repository: `localStorage` (`mag_data`, `mag_dev`) + archivio condiviso.
 - Unione: per prodotto vince `updatedAt` più recente (monotono: max(now, precedente+1)); le impostazioni vincono in blocco per `settings.updatedAt`, a parità vince l'archivio. Eliminazioni = `deleted:true`. Il blocco {ingredienti, fonte, ricetta, ingAt} segue l'`ingAt` più alto.
 - `DEV` (calibrazione stampante, coda di stampa) è locale alla postazione; `updatedBy` = nome della postazione su prodotti salvati o eliminati.
+- Scheda aperta: `EDIT_BASE` in `saveProduct` (0.11.1), i campi non toccati prendono il valore più recente. `stessoArchivio()` confronta senza badare all'ordine.
 - Compatibilità sempre: aggiungere campi con default, mai rinominare. Ogni campo nuovo va in `sanitize()`.
 - Ogni costante usata da `load()`/`normalize()`/`sanitize()` va dichiarata PRIMA di `let S = load()` (errore della v0.3.4: dati persi).
 - Se i dati locali non si leggono, `load()` li conserva in `mag_data_errore_<data>`.
