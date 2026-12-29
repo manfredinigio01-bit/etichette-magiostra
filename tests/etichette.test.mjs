@@ -16,7 +16,7 @@ before(async () => {
   prodotti = await leggiJSON('tests/fixtures/prodotti-prova.json');
   app = await apriApp(browser, server.url, { prodotti });
   // l'impronta e i test generali usano lo stile colorato; il boutique ha i suoi test
-  await app.pagina.evaluate(() => { S.settings.boutique = 'colore'; });
+  await app.pagina.evaluate(() => { S.settings.boutique = typeof stilePunta === 'function' ? 'colore' : ''; });
 });
 after(async () => { await browser?.close(); await server?.chiudi(); });
 
@@ -133,7 +133,7 @@ test('stile boutique (0.11.0): fronte e retro con tutti i dati di legge a 7 pt, 
     for (const stile of ['chiaro', 'scuro']) { S.settings.boutique = stile; prova({ nome: 'Biscotti di prova' }, stile); }
     prova({ nome: 'Biscotti di prova', ingredienti: 'acqua, farina di frumento, '.repeat(60) }, 'lungo');
     S.settings.boutique = 'altro'; sanitize(S); out.strano = S.settings.boutique;
-    S.settings.boutique = 'colore'; S.prodotti = prima; el.innerHTML = '';
+    S.settings.boutique = typeof stilePunta === 'function' ? 'colore' : ''; S.prodotti = prima; el.innerHTML = '';
     return out;
   }, DATA);
   for (const s of ['chiaro', 'scuro']) {
