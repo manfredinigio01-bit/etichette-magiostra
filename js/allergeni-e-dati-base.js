@@ -1,6 +1,6 @@
 /* ================== DATI DI BASE ================== */
 const ALLERGENI = [
- {k:'glutine', n:'Cereali con glutine', t:'cereali contenenti glutine', w:['grano duro','grano tenero','grano','farina tipo 00','farina tipo 0','farina tipo 1','farina tipo 2','farina 00','farina 0','frumento','segale','orzo','avena','farro','kamut','khorasan','spelta','glutine','seitan','semola','semolato','semolino','triticale','bulgur','couscous','cous cous','cuscus']},
+ {k:'glutine', n:'Cereali con glutine', t:'cereali contenenti glutine', w:['grano duro','grano tenero','grano','farina tipo 00','farina tipo 0','farina tipo 1','farina tipo 2','farina 00','farina 0','farina 1','farina 2','farina integrale','frumento','segale','orzo','avena','farro','kamut','khorasan','spelta','glutine','seitan','semola','semolato','semolino','triticale','bulgur','couscous','cous cous','cuscus','pangrattato','pan grattato','pane grattugiato']},
  {k:'crostacei', n:'Crostacei', t:'crostacei', w:['crostacei','gambero','gamberi','gamberetti','scampi','scampo','aragosta','astice','granchio','granchi','mazzancolle']},
  {k:'uova', n:'Uova', t:'uova', w:['uovo','uova','albume','albumi','tuorlo','tuorli','ovoprodotti']},
  {k:'pesce', n:'Pesce', t:'pesce', w:['pesce','acciuga','acciughe','alici','tonno','salmone','merluzzo','baccalà','sgombro','sardine','colatura di alici']},
@@ -16,7 +16,7 @@ const ALLERGENI = [
  {k:'molluschi', n:'Molluschi', t:'molluschi', w:['molluschi','cozze','vongole','calamari','calamaro','polpo','seppia','seppie','ostriche']}
 ];
 // frasi in cui la PRIMA parola NON è un allergene (le altre parole vengono comunque controllate)
-const ESCLUSIONI = ['latte di cocco','latte di riso','latte di soia','latte di mandorla','latte di mandorle','latte di avena','latte di nocciola','latte di nocciole','latte di anacardi','latte vegetale','latte di canapa','latte di miglio','latte di farro','burro di cacao','burro di karité','burro di arachidi','burro di mandorle','burro vegetale','burro di cocco','burro di nocciole','panna vegetale','panna di soia','panna di cocco','panna di riso','panna di avena','panna di mandorle','formaggio vegetale','formaggio vegano','formaggi vegetali','yogurt di soia','yogurt vegetale','yogurt di cocco','noce moscata','noce di cocco','noci di cocco','semola di riso','semola di mais','grano saraceno','farina di grano saraceno','burro di anacardi'];
+const ESCLUSIONI = ['latte di cocco','latte di riso','latte di soia','latte di mandorla','latte di mandorle','latte di avena','latte di nocciola','latte di nocciole','latte di anacardi','latte vegetale','latte di canapa','latte di miglio','latte di farro','burro di cacao','burro di karité','burro di arachidi','burro di mandorle','burro vegetale','burro di cocco','burro di nocciole','panna vegetale','panna di soia','panna di cocco','panna di riso','panna di avena','panna di mandorle','formaggio vegetale','formaggio vegano','formaggi vegetali','yogurt di soia','yogurt vegetale','yogurt di cocco','noce moscata','noce di cocco','noci di cocco','semola di riso','semola di mais','grano saraceno','farina di grano saraceno','burro di anacardi','burro di karitè','burro di karite','yogurt di anacardi','yogurt di soya','latte di soya','crema di soia','crema di soya','farina integrale di grano saraceno','farina integrale di riso','farina integrale di mais','farina integrale di miglio','farina integrale di ceci'];
 
 const W2A = {}; ALLERGENI.forEach(a=>a.w.forEach(w=>W2A[w]=a.k));
 const ALL_WORDS = Object.keys(W2A).sort((a,b)=>b.length-a.length);
@@ -38,7 +38,7 @@ function highlight(text, upper){
     if(i%2===1){ html += `<b class="al">${esc(upper?seg.toUpperCase():seg)}</b>`; const k=W2A[seg.toLowerCase()]; if(k)found.add(k); else found.add('manuale:'+seg); return; }
     if(RE_SURG.test(seg)) surg=true;
     const prot=[]; let m; RE_EXC.lastIndex=0;
-    while((m=RE_EXC.exec(seg))){ const ph=m[1].toLowerCase(); const fw=ph.startsWith('grano saraceno')?'grano':ph.startsWith('farina di grano saraceno')?'farina di grano':ph.split(' ')[0]; prot.push([m.index,m.index+fw.length]); }
+    while((m=RE_EXC.exec(seg))){ const ph=m[1].toLowerCase(); const fw=ph.startsWith('grano saraceno')?'grano':/^farina .*grano saraceno$/.test(ph)?ph.replace(/ saraceno$/,''):ph.startsWith('farina integrale')?'farina integrale':ph.split(' ')[0]; prot.push([m.index,m.index+fw.length]); }
     let last=0; RE_ALL.lastIndex=0;
     while((m=RE_ALL.exec(seg))){
       const s=m.index, e=s+m[1].length;

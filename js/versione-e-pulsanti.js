@@ -6,7 +6,7 @@ if(PROVA){ // versione di prova: ben riconoscibile, non installabile come app
 }
 var STORAGE_PERSIST=null; // il browser conserva i dati dell'app? (chiesto all'avvio)
 try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persisted().then(ok=>ok||navigator.storage.persist()).then(ok=>{ STORAGE_PERSIST=!!ok; }).catch(()=>{}); }catch(e){}
-const APP_VERSION='0.10.1';
+const APP_VERSION='0.11.1';
 document.getElementById('ver').textContent='v'+APP_VERSION;
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js');
@@ -128,6 +128,7 @@ const HANDLERS={
   107:(el,ev)=>{ srvSblocca('pinBar') },
   108:(el,ev)=>{ syncSrv() },
   109:(el,ev)=>{ srvBlocca() },
+  111:(el,ev)=>{ setS('boutique',el.value) },
   110:(el,ev)=>{ const k=el.dataset.change0, L=(S.settings.tracceLab||[]).filter(x=>x!==k); if(el.checked) L.push(k); S.settings.tracceLab=ALLERGENI.map(a=>a.k).filter(x=>L.includes(x)); touchSettings(); }
 };
 ['click','change','input'].forEach(t=>document.addEventListener(t,ev=>{

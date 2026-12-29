@@ -120,7 +120,7 @@ async function syncGH(){
       const merged=remoteN?merge(S,remoteN):S;
       const mStr=JSON.stringify(merged);
       if(mStr!==before){ S=merged; saveLocal(); if(!EDIT) render(); }
-      if(remoteN&&mStr===JSON.stringify(merge(remoteN,{}))) break; // niente di nuovo da inviare (confronto nello stesso ordine)
+      if(remoteN&&stessoArchivio(merged,merge(remoteN,{}))) break; // niente di nuovo da inviare (confronto nello stesso ordine)
       if(PROVA) break; // versione di prova: si legge l'archivio vero ma non si scrive mai
       const w=await ghFetch('PUT',`/repos/${GH.repo}/contents/${GH_FILE}`,{message:`Etichette: salvataggio da ${DEV.nome||'postazione senza nome'}`,content:b64enc(JSON.stringify(merged,null,1)),...(sha?{sha}:{})});
       if(w.ok) break;
@@ -236,7 +236,7 @@ async function syncSrv(){
       const merged=remoteN?merge(S,remoteN):S;
       const mStr=JSON.stringify(merged);
       if(mStr!==before){ S=merged; saveLocal(); if(!EDIT) render(); }
-      if(remoteN&&mStr===JSON.stringify(merge(remoteN,{}))) break; // niente di nuovo da inviare
+      if(remoteN&&stessoArchivio(merged,merge(remoteN,{}))) break; // niente di nuovo da inviare
       if(PROVA) break; // versione di prova: si legge l'archivio vero ma non si scrive mai
       const w=await srvFetch('PUT','/archivio',{testo:JSON.stringify(merged,null,1),sha,nome:DEV.nome||''});
       if(w.ok) break;

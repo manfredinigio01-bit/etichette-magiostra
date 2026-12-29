@@ -11,7 +11,8 @@ function viewProdotti(){
   </div>`;
 }
 function newProduct(){ EDIT={id:uid(),nome:'',sottotitolo:'',ingredienti:'',tracce:[...(S.settings.tracceLab||[])],tracceExtra:'',conservazione:S.settings.conservazioni[0]?.id,diciture:'',tipoData:'scadenza',giorni:3,prezzoKg:'',prezzoPezzo:'',tipoPrezzo:'kg',pezzature:[],mostraPrezzo:false,_new:true}; render(); scrollEditor(); }
-function editProduct(id){ EDIT=JSON.parse(JSON.stringify(getP(id))); render(); scrollEditor(); }
+let EDIT_BASE=null; // com'era il prodotto quando è stato aperto
+function editProduct(id){ EDIT=JSON.parse(JSON.stringify(getP(id))); EDIT_BASE=JSON.parse(JSON.stringify(EDIT)); render(); scrollEditor(); }
 function hdrH(){ const h=document.querySelector('header.app'); const v=h?h.offsetHeight:0; document.documentElement.style.setProperty('--hdr',Math.max(0,Math.round(v))+'px'); return v; }
 addEventListener('resize',hdrH);
 function scrollEditor(){ if(innerWidth>880) return; const h=[...document.querySelectorAll('.card h2')].find(x=>/^(Modifica|Nuovo) prodotto/.test(x.textContent)); if(!h) return; const top=h.closest('.card').getBoundingClientRect().top+scrollY-hdrH()-8; scrollTo({top,behavior:'smooth'}); }
@@ -97,11 +98,13 @@ function togglePz(k,on){ EDIT.pezzature=(EDIT.pezzature||[]).filter(x=>x!==k); i
 function setCons(id){ EDIT.conservazione=id; const c=getCons(id); if(c) EDIT.tipoData=c.tipoData; render(); }
 function saveProduct(){
   if(!EDIT.nome.trim()){ alert('Inserisci il nome del prodotto'); return; }
-  const p={...EDIT}; delete p._new; p.updatedAt=Math.max(now(),(getP(p.id)?.updatedAt||0)+1); // sempre più recente della versione modificata, anche se l'orologio del PC è indietro
+  const p={...EDIT}; delete p._new;
+  // mentre la scheda era aperta il prodotto può essere cambiato altrove (altro PC, app Cucina): i campi non toccati qui prendono il valore più recente
+  { const ora=getP(p.id), b=EDIT_BASE; if(ora&&b&&b.id===p.id) for(const k of Object.keys(ora)) if(!['id','updatedAt','updatedBy','deleted'].includes(k)&&JSON.stringify(p[k]??'')===JSON.stringify(b[k]??'')) p[k]=ora[k]; } p.updatedAt=Math.max(now(),(getP(p.id)?.updatedAt||0)+1); // sempre più recente della versione modificata, anche se l'orologio del PC è indietro
   p.updatedBy=DEV.nome||'postazione senza nome';
   { const old=getP(p.id); if(!old||old.ingredienti!==p.ingredienti||(old.fonte||'')!==(p.fonte||'')) p.ingAt=p.updatedAt; }
   const i=S.prodotti.findIndex(x=>x.id===p.id); if(i>=0) S.prodotti[i]=p; else S.prodotti.push(p);
-  EDIT=JSON.parse(JSON.stringify(p)); commit(); render();
+  EDIT=JSON.parse(JSON.stringify(p)); EDIT_BASE=JSON.parse(JSON.stringify(p)); commit(); render();
 }
 function dupProduct(){ EDIT={...JSON.parse(JSON.stringify(EDIT)),id:uid(),nome:EDIT.nome+' (copia)',_new:true}; render(); }
 function delProduct(){ if(!confirm('Eliminare "'+EDIT.nome+'"?')) return; const p=getP(EDIT.id); if(p){p.deleted=true;p.updatedAt=Math.max(now(),(p.updatedAt||0)+1);p.updatedBy=DEV.nome||'postazione senza nome';} EDIT=null; commit(); render(); }
