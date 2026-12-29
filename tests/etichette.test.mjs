@@ -15,6 +15,8 @@ before(async () => {
   browser = await avviaBrowser();
   prodotti = await leggiJSON('tests/fixtures/prodotti-prova.json');
   app = await apriApp(browser, server.url, { prodotti });
+  // l'impronta e i test generali usano lo stile colorato; il boutique ha i suoi test
+  await app.pagina.evaluate(() => { S.settings.boutique = typeof stilePunta === 'function' ? 'colore' : ''; });
 });
 after(async () => { await browser?.close(); await server?.chiudi(); });
 
@@ -131,7 +133,7 @@ test('stile boutique (0.11.0): fronte e retro con tutti i dati di legge a 7 pt, 
     for (const stile of ['chiaro', 'scuro']) { S.settings.boutique = stile; prova({ nome: 'Biscotti di prova' }, stile); }
     prova({ nome: 'Biscotti di prova', ingredienti: 'acqua, farina di frumento, '.repeat(60) }, 'lungo');
     S.settings.boutique = 'altro'; sanitize(S); out.strano = S.settings.boutique;
-    S.settings.boutique = ''; S.prodotti = prima; el.innerHTML = '';
+    S.settings.boutique = typeof stilePunta === 'function' ? 'colore' : ''; S.prodotti = prima; el.innerHTML = '';
     return out;
   }, DATA);
   for (const s of ['chiaro', 'scuro']) {
@@ -142,6 +144,18 @@ test('stile boutique (0.11.0): fronte e retro con tutti i dati di legge a 7 pt, 
   }
   assert.equal(r.lungo.overflow, true, 'un testo che non entra deve bloccare la stampa');
   assert.equal(r.strano, '');
+});
+
+test('stile di punta (0.11.2): in prova parte dal boutique chiaro, nella versione normale resta colorato finché non si sceglie', async (t) => {
+  if (!(await app.pagina.evaluate(() => typeof stilePunta === 'function'))) return t.skip('non ancora in questa versione');
+  const r = await app.pagina.evaluate(() => {
+    const prima = S.settings.boutique, out = { PROVA };
+    S.settings.boutique = ''; out.maiScelto = stilePunta();
+    S.settings.boutique = 'colore'; sanitize(S); out.colore = stilePunta();
+    S.settings.boutique = 'chiaro'; out.firma = frontHTML({ pid: 't_punta', kg: 0.25 }).includes('class="sm"');
+    S.settings.boutique = prima; return out; });
+  assert.equal(await app.pagina.evaluate(() => document.fonts.check('20pt MagCap')), true, 'carattere del nome non caricato all\'avvio');
+  assert.equal(r.maiScelto, r.PROVA ? 'chiaro' : ''); assert.equal(r.colore, ''); assert.equal(r.firma, true, 'manca il nome La Magiostra sul fronte');
 });
 
 test('sicurezza: testo pericoloso nei prodotti non viene mai eseguito', async () => {

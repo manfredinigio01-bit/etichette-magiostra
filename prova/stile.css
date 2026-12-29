@@ -134,11 +134,13 @@ table.q td,table.q th{padding:6px;border-bottom:1px solid #eeece5;text-align:lef
 .lbl.bqs{--bc:#12301d;--bt:#fff3e6;--bl:#12301d}
 .lbl.bq .sb,.lbl.bq .st{position:absolute;aspect-ratio:904/1000;background:var(--sole-verde) center/contain no-repeat}
 .lbl.bqs .sb,.lbl.bqs .st{background-image:var(--sole-panna)}
+.lbl.bf .sm{position:absolute;left:4.4mm;top:4mm;width:25mm;aspect-ratio:1000/166;background:var(--scritta-verde) top/100% auto no-repeat} /* solo il nome, senza la riga sotto */
+.lbl.bqs .sm{background-image:var(--scritta-panna)}
 .lbl.bq .bnm{font-family:MagCap;line-height:.97;letter-spacing:-.012em;text-wrap:balance}
 .lbl.bf .carta{position:absolute;inset:2.2mm;border-radius:4.5mm;background:var(--bc);color:var(--bt);overflow:hidden}
-.lbl.bf .bbox{position:absolute;left:4.4mm;right:3mm;top:4.2mm;height:30%;overflow:hidden}
+.lbl.bf .bbox{position:absolute;left:4.4mm;right:3mm;top:10.4mm;height:27%;overflow:hidden}
 .lbl.bf .bds{font-size:8.5pt;line-height:1.1;margin-top:1mm}
-.lbl.bf .sb{right:3mm;bottom:3.4mm;height:55%}
+.lbl.bf .sb{right:3mm;bottom:3.2mm;height:53%}
 .lbl.bf .bpeso{position:absolute;left:4.4mm;bottom:4.4mm;font-family:MagCap;font-size:18pt;line-height:1}
 .lbl.br .testa{position:relative;flex:none;box-sizing:border-box;background:var(--bc);color:var(--bt);border-radius:3mm;height:16mm;padding:1mm 17mm 1mm 2.8mm;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 .lbl.br .testa .st{right:1.6mm;top:.8mm;bottom:.8mm}
