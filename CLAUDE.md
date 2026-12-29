@@ -55,8 +55,8 @@ App PWA per creare e stampare le etichette alimentari di La Magiostra (gastronom
 - Ragione sociale: "La Magiostra di Aquilino e C. snc", Via Grado 1 – 26100 Cremona (CR). Layout: logo compatto, niente telefono/email, niente data di produzione stampata.
 - Formati: 60×70; fogli Markin 210A420 63,5×72, 12/foglio (preset `L7164`), margine interno 3 mm.
 - Linee (`linea`): 'standard'; 'punta' = due etichette (fronte colorato + retro), stile A; 'unica' = etichetta colorata unica per le vaschette da frigo (oltre ~450 caratteri di ingredienti non entra).
-- Linea di punta, 29/12/2026: scelto lo stile boutique CHIARO (`settings.boutique`: 'chiaro' | 'scuro' | 'colore'; '' = mai scelto → in prova chiaro, nella versione normale colorato, vedi `stilePunta()`). Dopo `promuovi` va acceso una volta in Impostazioni, solo con il sì del consulente HACCP.
-- Stile boutique (0.11.0, IN PROVA dal 28/12/2026): `settings.boutique` '' | 'chiaro' | 'scuro' (Impostazioni), vale solo per la linea 'punta'; funzioni `frontBoutique`/`retroBoutique`/`fitBoutique`. Prima dell'uso vero: lettura del consulente HACCP.
+- Linea di punta: PUBBLICATA la 0.11.2 il 29/12/2026 con le etichette di prima (colorate) invariate. Lo stile boutique è SOLO un'opzione in Impostazioni (`settings.boutique`: 'chiaro' | 'scuro' | 'colore'; '' = mai scelto → colorato nell'app vera, chiaro in prova, vedi `stilePunta()`). NON accenderlo e non cambiare il default se Manfre non lo chiede; prima dell'uso vero serve il sì del consulente HACCP.
+- Stile boutique: vale solo per la linea 'punta' (tutti i prodotti insieme, su tutti i computer); funzioni `frontBoutique`/`retroBoutique`/`fitBoutique`.
 - Prodotti con `fonte:'cucina'`: ingredienti in sola lettura, si modificano nella Cucina.
 - Grafica (16/12): solo CSS in fondo a `stile.css`, tutto dentro `@media screen`; stampa ed etichette (`.lbl`) non cambiano.
 - Da fare: palette colori definitive della linea di punta.
