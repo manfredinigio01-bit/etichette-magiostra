@@ -1,9 +1,12 @@
 /* ================== ARCHIVIO CONDIVISO ================== */
+// stesso contenuto anche se prodotti o campi sono in ordine diverso: due PC non devono riscriversi l'archivio a vicenda
+const ordinato=v=>Array.isArray(v)?v.map(ordinato):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,ordinato(v[k])])):v;
+const stessoArchivio=(a,b)=>{ const f=x=>JSON.stringify(ordinato({...x,prodotti:[...x.prodotti].sort((p,q)=>p.id<q.id?-1:1)})); return f(a)===f(b); };
 function merge(a,b){
   const out={version:1,settings:(b.settings&&(b.settings.updatedAt||0)>=(a.settings?.updatedAt||0))?b.settings:a.settings /* a parità vince l'archivio (b) */,prodotti:[]};
   const m=new Map(); [...(a.prodotti||[]),...(b.prodotti||[])].forEach(p=>{ const o=m.get(p.id);
     if(!o){ m.set(p.id,p); return; }
-    const w=(p.updatedAt||0)>(o.updatedAt||0)?p:o, l=w===p?o:p;
+    const w=(p.updatedAt||0)>=(o.updatedAt||0)?p:o, l=w===p?o:p;
     // il testo ingredienti segue chi l'ha cambiato per ultimo (ingAt): così un PC rimasto indietro che cambia il prezzo non riporta il testo vecchio scritto dalla Cucina
     m.set(p.id,(l.ingAt||0)>(w.ingAt||0)?{...w,ingredienti:l.ingredienti,fonte:l.fonte,ricetta:l.ricetta,ingAt:l.ingAt}:w); });
   out.prodotti=[...m.values()]; return normalize(out);

@@ -129,6 +129,36 @@ table.q td,table.q th{padding:6px;border-bottom:1px solid #eeece5;text-align:lef
 .lbl.toosmall::after{content:"⚠ testo sotto il minimo";position:absolute;right:0;top:0;background:#b3261e;color:#fff;font-size:6pt;padding:.3mm 1mm}
 .lbl.overflow::after{content:"⚠ NON ENTRA A NORMA";position:absolute;right:0;top:0;background:#b3261e;color:#fff;font-size:7pt;padding:.4mm 1mm}
 
+/* Stile boutique (0.11.0): linea di punta in panna o verde notte, sole originale intero */
+.lbl.bq{--bc:#fff3e6;--bt:#1f4a2c;--bl:#1f4a2c}
+.lbl.bqs{--bc:#12301d;--bt:#fff3e6;--bl:#12301d}
+.lbl.bq .sb,.lbl.bq .st{position:absolute;aspect-ratio:904/1000;background:var(--sole-verde) center/contain no-repeat}
+.lbl.bqs .sb,.lbl.bqs .st{background-image:var(--sole-panna)}
+.lbl.bq .bnm{font-family:MagCap;line-height:.97;letter-spacing:-.012em;text-wrap:balance}
+.lbl.bf .carta{position:absolute;inset:2.2mm;border-radius:4.5mm;background:var(--bc);color:var(--bt);overflow:hidden}
+.lbl.bf .bbox{position:absolute;left:4.4mm;right:3mm;top:4.2mm;height:30%;overflow:hidden}
+.lbl.bf .bds{font-size:8.5pt;line-height:1.1;margin-top:1mm}
+.lbl.bf .sb{right:3mm;bottom:3.4mm;height:55%}
+.lbl.bf .bpeso{position:absolute;left:4.4mm;bottom:4.4mm;font-family:MagCap;font-size:18pt;line-height:1}
+.lbl.br .testa{position:relative;flex:none;box-sizing:border-box;background:var(--bc);color:var(--bt);border-radius:3mm;height:16mm;padding:1mm 17mm 1mm 2.8mm;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.lbl.br .testa .st{right:1.6mm;top:.8mm;bottom:.8mm}
+.lbl.br .testa .bds{font-size:var(--m);line-height:1.1;margin-top:.4mm}
+.lbl.br .ft{font-size:var(--m);line-height:1.15;border-top:.4mm solid var(--bl)}
+.lbl.br .dt{font-size:8.5pt;white-space:nowrap}
+.lbl.br .r2,.lbl.br .az{display:flex;justify-content:space-between;align-items:flex-end;gap:1mm}
+.lbl.br .pz{font-size:16pt;line-height:.95;letter-spacing:-.02em;white-space:nowrap}
+.lbl.br .az{margin-top:.6mm}
+.lbl.br .pr{text-align:right;white-space:nowrap}
+.lbl.br[data-liv="1"] .testa{height:12.5mm;padding-right:13.5mm}
+.lbl.br[data-liv="2"] .testa{height:10mm;padding-right:11mm;border-radius:2.4mm}
+.lbl.br[data-liv="3"] .testa{height:7mm;padding:.4mm 8mm .4mm 2.2mm;border-radius:2mm}
+.lbl.br:is([data-liv="2"],[data-liv="3"]) .body{margin-top:.7mm}
+.lbl.br:is([data-liv="2"],[data-liv="3"]) .fit p{margin-bottom:.3mm}
+.lbl.br[data-liv="3"] .consb,.lbl.br[data-liv="3"] .ft{margin-top:.3mm}
+.lbl.br[data-liv="3"] .ft{padding-top:.4mm}
+.lbl.br[data-liv="3"] .dt{font-size:var(--m)}
+.lbl.br[data-liv="3"] .az{margin-top:0}
+
 /* Etichetta unica colorata (0.9.1, vaschette da frigo) */
 .lbl.u .in{position:absolute;display:flex;flex-direction:column;text-align:left}
 .lbl.u .uh{display:flex;align-items:center;gap:1.6mm}
