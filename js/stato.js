@@ -23,6 +23,7 @@ function sanitize(s){
   st.tracceLab=(Array.isArray(st.tracceLab)?st.tracceLab:[]).filter((k,i,l)=>ALLERGENI.some(x=>x.k===k)&&l.indexOf(k)===i);
   if(!LOGHI.includes(st.logo)) st.logo='compatto';
   st.stileFronte = 'a'; // decisione Giovanni 23/11/2026: stile A
+  st.boutique=['chiaro','scuro'].includes(st.boutique)?st.boutique:''; // 0.11.0: stile boutique per la linea di punta ('' = stile colorato)
   if(st.logoCustom && !IMG_OK.test(st.logoCustom)) st.logoCustom='';
   const e=st.etichetta=st.etichetta||{};
   e.w=n(e.w,60,15,300); e.h=n(e.h,70,15,300); e.pad=n(e.pad,2.5,0,20); e.minPt=n(e.minPt,7,7,20); e.maxPt=n(e.maxPt,8.5,7,20);
